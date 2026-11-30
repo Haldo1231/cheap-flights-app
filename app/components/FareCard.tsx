@@ -4,6 +4,7 @@ import FlightLeg from './FlightLeg'
 import DrillLink from './DrillLink'
 import ShareButton from './ShareButton'
 import PriceAge from './PriceAge'
+import InfoTip from './InfoTip'
 import { makeSubId, withSubId, type LinkPage } from '../lib/subId'
 
 type Props = {
@@ -46,12 +47,15 @@ export default function FareCard({ fare, isCheapest = false, cheapestLabel = 'Ch
     (leg) => !leg || (!leg.time && !leg.airlineName && !leg.airlineCode)
   )
 
-  // One quiet line of fine print instead of several.
+  // Fine print: what matters is said in a few plain words next to the price age; the details sit under the "i".
   const notes: string[] = []
-  if (isRoundTrip) notes.push('One cached price for both flights, not split per flight')
-  if (fare.gate) notes.push(`found via ${fare.gate}`)
-  if (detailsUnknown) notes.push('airline and times not in the cached data — see the booking site')
-  if (fare.returnMatchesRequest === false) notes.push('different return date than you asked for')
+  if (fare.returnMatchesRequest === false) notes.push('Different return date than you asked for.')
+  if (detailsUnknown) notes.push('Airline and times: see the booking site.')
+  const details: string[] = []
+  if (isRoundTrip) details.push('One price for both flights together, not split per flight.')
+  if (fare.gate) details.push(`Price found via ${fare.gate}.`)
+  if (detailsUnknown) details.push('The airline and flight times are not in our cached data; the booking site shows them.')
+  details.push('Prices are cached, so they can change on the booking site.')
 
   const body = (
     <div className="px-4 pt-4 pb-2 sm:px-5">
@@ -78,14 +82,20 @@ export default function FareCard({ fare, isCheapest = false, cheapestLabel = 'Ch
         {fare.inbound && <FlightLeg label="Return" leg={fare.inbound} hideMissing={detailsUnknown} />}
       </div>
 
-      <div className="mt-1 space-y-1 text-xs text-slate">
-        {notes.length > 0 && <p>{notes.join(' · ')}.</p>}
-        <p className="first-letter:uppercase">
+    </div>
+  )
+
+  // Outside the card's link: the "i" is a button, and a button inside a link would open the link.
+  const fine = (
+    <div className="space-y-1 px-4 text-xs text-slate sm:px-5">
+      <InfoTip info={details.join(' ')} label="About this price">
+        <span className="inline-block first-letter:uppercase">
           <PriceAge seenAt={fare.seenAt} />
-        </p>
-        {stayLine && <p className="font-medium text-ink">{stayLine}</p>}
-        {budgetNote}
-      </div>
+        </span>
+        {notes.length > 0 && <> · {notes.join(' ')}</>}
+      </InfoTip>
+      {stayLine && <p className="font-medium text-ink">{stayLine}</p>}
+      {budgetNote}
     </div>
   )
 
@@ -112,6 +122,7 @@ export default function FareCard({ fare, isCheapest = false, cheapestLabel = 'Ch
       ) : (
         body
       )}
+      {fine}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 pb-4 pt-1 sm:px-5">
         <a
           href={bookHref}
@@ -146,9 +157,10 @@ export default function FareCard({ fare, isCheapest = false, cheapestLabel = 'Ch
             href={returnOnlyHref}
             target="_blank"
             rel="noopener noreferrer sponsored"
+            title="Opens a one-way search for just the flight back"
             className="inline-flex min-h-10 items-center rounded-sm text-xs font-medium text-slate underline decoration-line decoration-2 underline-offset-4 hover:text-ink hover:decoration-amber focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
-            Return flight only (one-way search)
+            Only the flight back →
           </a>
         )}
       </div>

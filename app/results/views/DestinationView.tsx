@@ -19,14 +19,12 @@ import { AIRPORTS } from '../../airportsList'
 import type { CompareResponse } from '../../tripTypes'
 import type { ResultsParams } from '../useResultsParams'
 import { useMonthTrip } from './useMonthTrip'
-import WeekdayFilterBox from '../WeekdayFilterBox'
-import ReturnAirportSwitch from '../../components/ReturnAirportSwitch'
+import ResultsFilters from '../ResultsFilters'
 import DifferentAirportLine from '../../components/DifferentAirportLine'
 import { oldestSeen } from '../../lib/priceAge'
 import MonthContent from './MonthContent'
 import FareListContent, { arrangeFares } from './FareListContent'
 import OpenJawContent, { arrangeCombos } from './OpenJawContent'
-import BudgetBox from '../BudgetBox'
 import SaveButton from '../../components/SaveButton'
 import { searchFromResults } from '../../lib/saved/search'
 
@@ -226,7 +224,8 @@ export default function DestinationView({ p }: { p: ResultsParams }) {
     <div className="view-in">
       <ScrollTopOnArrive />
       <Breadcrumbs items={crumbs} />
-      <h1 className="h-page mb-2">
+      <div className="mb-2 flex items-start justify-between gap-3">
+      <h1 className="h-page min-w-0">
         {originLabel(p.originList)} →{' '}
         {place.loading ? (
           <Skeleton className="inline-block h-6 w-28 align-middle" />
@@ -238,8 +237,19 @@ export default function DestinationView({ p }: { p: ResultsParams }) {
         )}
         <span className="ml-2 font-mono text-base font-normal text-slate">{destination}</span>
       </h1>
-      <SearchSummary params={new URLSearchParams(p.filterString)} />
-      {!missing && <SaveButton search={saveable} className="mb-5" />}
+      {!missing && <SaveButton search={saveable} compact className="mt-1 shrink-0" />}
+      </div>
+      <SearchSummary params={new URLSearchParams(p.filterString)} className="mb-3" />
+      {!missing && (
+        <ResultsFilters
+          p={p}
+          switchDescription={
+            isMonth
+              ? 'After you pick a departure day, the Returning calendar shows the cheapest flight back to any of BTS, VIE, BUD, KSC or PRG for every day, and how much cheaper it is than flying back to the airport you left from (two one-way tickets).'
+              : undefined
+          }
+        />
+      )}
 
       {missing && (
         <div className="surface px-5 py-6">
@@ -257,9 +267,6 @@ export default function DestinationView({ p }: { p: ResultsParams }) {
               height of the results so the sticky card has room to travel. */}
           <div className="min-w-0 flex-1">
             {isMonth && <MonthContent p={p} m={month} info={info} infoReady={infoReady} />}
-            {p.openJawAllowed && !isMonth && (
-              <ReturnAirportSwitch className="mb-4" on={p.openJaw} onChange={(on) => p.setParams({ openJaw: on ? 'true' : null })} />
-            )}
             {bestJaw && !place.loading && (
               <div className="mb-4 rounded-lg border border-line bg-surface px-3 py-2 text-sm" data-jaw-summary>
                 <DifferentAirportLine
@@ -275,8 +282,6 @@ export default function DestinationView({ p }: { p: ResultsParams }) {
                 </a>
               </div>
             )}
-            {dateMode === 'range' && <WeekdayFilterBox p={p} />}
-            {!isMonth && <BudgetBox p={p} />}
 
             {listLoading && <FareListSkeleton count={4} label="Searching cached flights" />}
 

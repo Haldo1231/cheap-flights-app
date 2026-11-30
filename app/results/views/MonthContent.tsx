@@ -5,12 +5,10 @@ import CalendarGrid from '../../components/CalendarGrid'
 import DayFlightRow from '../../components/DayFlightRow'
 import Drawer from '../../components/Drawer'
 import FlightLeg from '../../components/FlightLeg'
-import ReturnAirportSwitch from '../../components/ReturnAirportSwitch'
-import WeekdayFilterBox from '../WeekdayFilterBox'
-import BudgetBox from '../BudgetBox'
 import BudgetEmpty from '../BudgetEmpty'
 import BudgetBadge from '../../components/BudgetBadge'
 import PriceAge from '../../components/PriceAge'
+import InfoTip from '../../components/InfoTip'
 import type { DestInfo } from '../../components/CostOfStay'
 import { affordableText, levelLabel, type TripEstimate } from '../../lib/budget'
 import { useMonthBudget } from './useMonthBudget'
@@ -94,16 +92,6 @@ export default function MonthContent({ p, m, info, infoReady }: { p: ResultsPara
 
   return (
     <div>
-      {p.openJawAllowed && (
-        <ReturnAirportSwitch
-          className="mb-4"
-          on={p.openJaw}
-          onChange={(on) => p.setParams({ openJaw: on ? 'true' : null })}
-          description="After you pick a departure day, the Returning calendar shows the cheapest flight back to any of BTS, VIE, BUD, KSC or PRG for every day, and how much cheaper it is than flying back to the airport you left from (two one-way tickets)."
-        />
-      )}
-      <WeekdayFilterBox p={p} />
-      <BudgetBox p={p} />
 
       {failed && (
         <div role="alert" className="mb-6 rounded-sm border border-danger-line bg-danger-bg px-5 py-4 text-sm text-ink">
@@ -111,11 +99,17 @@ export default function MonthContent({ p, m, info, infoReady }: { p: ResultsPara
         </div>
       )}
 
-      <p className="mb-3 text-sm text-slate">
-        {oneWay
-          ? 'Tap a day to see its flights. Each price is the cheapest cached fare for that day.'
-          : 'Tap a day to see its flights. Each price is the cheapest cached ONE-WAY ticket for that day; hover or tap a day to see its airport. Round-trip fares are in the combinations below.'}
-      </p>
+      <InfoTip
+        className="mb-3 !text-sm"
+        label="About these calendar prices"
+        info={
+          oneWay
+            ? 'Each price is the cheapest cached fare for that day. Prices are cached, so they can change on the booking site.'
+            : 'Each price is the cheapest cached ONE-WAY ticket for that day; hover or tap a day to see its airport. Round-trip fares are in the combinations below. Prices are cached, so they can change on the booking site.'
+        }
+      >
+        {oneWay ? 'Tap a day to see its flights.' : 'Tap a day to see its flights. Prices here are one way.'}
+      </InfoTip>
 
       {loading ? (
         <CalendarSkeleton />
@@ -287,9 +281,11 @@ export default function MonthContent({ p, m, info, infoReady }: { p: ResultsPara
                         </div>
                         <FlightLeg compact label="Out" leg={outLeg} price={isFare ? null : combo.outPrice} />
                         <FlightLeg compact label="Back" leg={backLeg} price={isFare ? null : combo.backPrice} />
-                        <p className="text-xs text-slate">
-                          {isFare ? 'One price for both flights, not split. ' : 'Two one-way prices added, each with its own booking link. '}
-                          <PriceAge seenAt={combo.out.foundAt} />
+                        <p className="text-xs text-slate" title={isFare ? 'One price for both flights, not split.' : 'Two one-way prices added, each with its own booking link.'}>
+                          <span className="inline-block first-letter:uppercase">
+                            <PriceAge seenAt={combo.out.foundAt} />
+                          </span>
+                          {isFare ? ' · one price for both flights' : ' · two tickets added, each booked on its own'}
                         </p>
                         {estimate && (estimate.total !== null || hint) && (
                           <p className="mt-1 text-xs text-slate">

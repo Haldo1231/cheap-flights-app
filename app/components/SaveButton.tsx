@@ -12,6 +12,8 @@ type Props = {
   /** The route and dates to save; null = this screen has nothing saveable (the button is not shown). */
   search: SavedSearch | null
   className?: string
+  /** Only the heart, round, with its words for screen readers (next to a page title). */
+  compact?: boolean
 }
 
 /** What the server said for one visitor + search (`key`), so a sign-in or another search starts a new check. */
@@ -24,7 +26,7 @@ export default function SaveButton(props: Props) {
   return <Heart {...props} search={props.search} />
 }
 
-function Heart({ search, className = '' }: Props & { search: SavedSearch }) {
+function Heart({ search, className = '', compact = false }: Props & { search: SavedSearch }) {
   const user = useAuthUser()
   const query = searchQuery(search)
   const [known, setKnown] = useState<Known | null>(null)
@@ -128,16 +130,21 @@ function Heart({ search, className = '' }: Props & { search: SavedSearch }) {
         aria-controls={user === null ? panelId : undefined}
         disabled={state.status === 'busy'}
         title={saved ? 'Remove from your saved routes' : 'Save this route and these dates'}
-        className={`btn btn-outline ${saved ? 'border-amber' : ''} disabled:opacity-60`}
+        aria-label={compact ? label : undefined}
+        className={
+          compact
+            ? `inline-flex h-11 w-11 items-center justify-center rounded-full border bg-surface text-ink transition-colors hover:border-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:opacity-60 ${saved ? 'border-amber' : 'border-line'}`
+            : `btn btn-outline ${saved ? 'border-amber' : ''} disabled:opacity-60`
+        }
       >
         <HeartIcon filled={saved} className={`h-5 w-5 ${saved ? 'text-amber' : ''}`} />
-        <span>{label}</span>
+        {!compact && <span>{label}</span>}
       </button>
       <span role="status" aria-live="polite" className="sr-only">
         {message ?? ''}
       </span>
       {message && !asking && (
-        <span aria-hidden="true" className="fade-in pointer-events-none absolute left-0 top-full z-20 mt-1.5 whitespace-nowrap rounded-md bg-deep px-2.5 py-1 text-xs font-medium text-white shadow-lift">
+        <span aria-hidden="true" className={`fade-in pointer-events-none absolute ${compact ? 'right-0' : 'left-0'} top-full z-20 mt-1.5 whitespace-nowrap rounded-md bg-deep px-2.5 py-1 text-xs font-medium text-white shadow-lift`}>
           {message}
         </span>
       )}
@@ -146,7 +153,7 @@ function Heart({ search, className = '' }: Props & { search: SavedSearch }) {
           id={panelId}
           role="dialog"
           aria-label="Sign in to save"
-          className="fade-in absolute left-0 top-full z-30 mt-2 block w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-line bg-surface p-4 text-left text-sm text-ink shadow-lift"
+          className={`fade-in absolute ${compact ? 'right-0' : 'left-0'} top-full z-30 mt-2 block w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-line bg-surface p-4 text-left text-sm text-ink shadow-lift`}
         >
           <span className="mb-1 block font-semibold">Sign in to save this route</span>
           <span className="mb-3 block text-slate">

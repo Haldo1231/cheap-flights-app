@@ -10,10 +10,9 @@ import ScrollTopOnArrive from '../../components/ScrollTopOnArrive'
 import DrillLink from '../../components/DrillLink'
 import CountryPhoto, { PhotoCredit } from '../../components/CountryPhoto'
 import ShareButton from '../../components/ShareButton'
-import WeekdayFilterBox from '../WeekdayFilterBox'
-import BudgetBox from '../BudgetBox'
-import ReturnAirportSwitch from '../../components/ReturnAirportSwitch'
+import ResultsFilters from '../ResultsFilters'
 import JawStatus from '../../components/JawStatus'
+import InfoTip from '../../components/InfoTip'
 import { mixJawIntoCities, useAnywhereJaw } from '../../lib/anywhereJaw'
 import BudgetEmpty from '../BudgetEmpty'
 import { RowListSkeleton } from '../../components/Skeleton'
@@ -112,18 +111,12 @@ export default function CountryView({ p }: { p: ResultsParams }) {
           />
         )}
       </div>
-      <SearchSummary params={new URLSearchParams(p.filterString)} from={p.originList.join(', ')} />
-      {p.openJawAllowed && (
-        <ReturnAirportSwitch
-          className="mb-4"
-          on={p.openJaw}
-          onChange={(on) => p.setParams({ openJaw: on ? 'true' : null })}
-          description="Also look at trips that leave from one of your airports and come back to another of BTS, VIE, BUD, KSC or PRG (two one-way tickets). Each city shows its cheaper trip, round trip or not, and says which it is."
-        />
-      )}
+      <SearchSummary params={new URLSearchParams(p.filterString)} from={p.originList.join(', ')} className="mb-3" />
+      <ResultsFilters
+          p={p}
+          switchDescription="Also look at trips that leave from one of your airports and come back to another of BTS, VIE, BUD, KSC or PRG (two one-way tickets). Each city shows its cheaper trip, round trip or not, and says which it is."
+      />
       {jawOn && <JawStatus loading={jaw.loading} error={jaw.error} found={jaw.found} used={mixed?.used ?? 0} noun="cities" />}
-      <WeekdayFilterBox p={p} />
-      <BudgetBox p={p} />
 
       {loading && <RowListSkeleton count={4} label="Checking the cities in this country" />}
 
@@ -152,10 +145,18 @@ export default function CountryView({ p }: { p: ResultsParams }) {
 
       {!loading && !error && data?.country && (
         <>
-          <p className="mb-4 text-xs text-slate">
-            Checked {data.checkedCities} of {data.totalCities} destination{data.totalCities === 1 ? '' : 's'} against your
-            filters, cheapest first. Prices are cached and may change on the booking site.
-          </p>
+          <InfoTip
+            className="mb-4"
+            label="How we checked these cities"
+            info={
+              <>
+                Checked {data.checkedCities} of {data.totalCities} destination{data.totalCities === 1 ? '' : 's'} against your filters,
+                cheapest first. Prices are cached and may change on the booking site.
+              </>
+            }
+          >
+            Cheapest cities first.
+          </InfoTip>
 
           {cities.length === 0 && (
             <div className="surface mb-6 px-5 py-4">

@@ -5,10 +5,9 @@ import { useMemo, useState } from 'react'
 import { preconnect } from 'react-dom'
 import Breadcrumbs from '../../components/Breadcrumbs'
 import SearchSummary from '../../components/SearchSummary'
-import WeekdayFilterBox from '../WeekdayFilterBox'
-import BudgetBox from '../BudgetBox'
-import ReturnAirportSwitch from '../../components/ReturnAirportSwitch'
+import ResultsFilters from '../ResultsFilters'
 import JawStatus from '../../components/JawStatus'
+import InfoTip from '../../components/InfoTip'
 import { mixJawIntoCountries, useAnywhereJaw } from '../../lib/anywhereJaw'
 import BudgetEmpty from '../BudgetEmpty'
 import CountryCard from '../../components/CountryCard'
@@ -102,19 +101,12 @@ export default function AnywhereView({ p }: { p: ResultsParams }) {
         Anywhere from {first}
         {p.originList.length > 1 ? ` +${p.originList.length - 1}` : ''}
       </h1>
-      <SearchSummary params={new URLSearchParams(p.filterString)} />
-
-      {p.openJawAllowed && (
-        <ReturnAirportSwitch
-          className="mb-4"
-          on={p.openJaw}
-          onChange={(on) => p.setParams({ openJaw: on ? 'true' : null })}
-          description="Also look at trips that leave from one of your airports and come back to another of BTS, VIE, BUD, KSC or PRG (two one-way tickets). Each country shows its cheaper trip, round trip or not, and says which it is."
-        />
-      )}
+      <SearchSummary params={new URLSearchParams(p.filterString)} className="mb-3" />
+      <ResultsFilters
+          p={p}
+          switchDescription="Also look at trips that leave from one of your airports and come back to another of BTS, VIE, BUD, KSC or PRG (two one-way tickets). Each country shows its cheaper trip, round trip or not, and says which it is."
+      />
       {jawOn && <JawStatus loading={jaw.loading} error={jaw.error} found={jaw.found} used={mixed?.used ?? 0} noun="countries" />}
-      <WeekdayFilterBox p={p} />
-      <BudgetBox p={p} />
 
       {loading && (
         <>
@@ -169,11 +161,18 @@ export default function AnywhereView({ p }: { p: ResultsParams }) {
 
       {!loading && !error && (countries.length > 0 || unmatched.length > 0) && (
         <>
-          <p className="mb-4 text-xs text-slate">
-            We looked at {data?.totalCandidateCountries} countries and checked the {data?.checkedCount} cheapest-looking
-            ones against your filters. Open a country to check all of its cities. Prices are cached and may change on
-            the booking site.
-          </p>
+          <InfoTip
+            className="mb-4"
+            label="How we picked these countries"
+            info={
+              <>
+                We looked at {data?.totalCandidateCountries} countries and checked the {data?.checkedCount} cheapest-looking ones against
+                your filters. Open a country to check all of its cities. Prices are cached and may change on the booking site.
+              </>
+            }
+          >
+            Cheapest countries first. Open one to see all its cities.
+          </InfoTip>
 
           {countries.length > 0 && !groups && (
             <section aria-labelledby="country-grid-title">

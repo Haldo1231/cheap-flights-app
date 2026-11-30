@@ -29,10 +29,10 @@ export function formatAge(ms: number): string {
   return `${Math.round(hours / 24)} days ago`
 }
 
-/** One short phrase for the price: "price seen 6 h ago", or the honest "price age not in the data". */
+/** One short phrase for the price: "price seen 6 h ago", or the honest "price age unknown" (the data does not say). */
 export function priceAgeText(seenAt: string | null | undefined, now = Date.now()): string {
   const age = priceAgeMs(seenAt, now)
-  return age === null ? 'price age not in the data' : `price seen ${formatAge(age)}`
+  return age === null ? 'price age unknown' : `price seen ${formatAge(age)}`
 }
 
 /** The oldest of several "seen" times (a trip made of two tickets is only as fresh as its older price).

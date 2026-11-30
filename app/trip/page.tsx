@@ -216,7 +216,7 @@ export default async function TripPage({ searchParams }: { searchParams: SearchP
                     label="Return"
                     leg={backLeg}
                     price={isFare ? null : trip.inbound?.price ?? null}
-                    searchLinkLabel={!isFare ? 'Book return →' : 'Return flight only (one-way search)'}
+                    searchLinkLabel={!isFare ? 'Book return →' : 'Only the flight back →'}
                     subId={isFare ? returnOnlySubId : tripSubId}
                   />
                 )}

@@ -1,6 +1,7 @@
 'use client'
 
 import FareCard from '../../components/FareCard'
+import InfoTip from '../../components/InfoTip'
 import BudgetBadge from '../../components/BudgetBadge'
 import type { DestInfo } from '../../components/CostOfStay'
 import { affordableText, compareEstimates, estimateTrip, type TripEstimate } from '../../lib/budget'
@@ -144,17 +145,28 @@ export default function FareListContent({ fares, total, p, requestedReturn, info
         </p>
       )}
       {dateMode === 'range' && shownPrimary.length > 0 && (
-        <p className="mb-3 text-xs text-slate">
-          Cached fares found in your date range, {budget !== null ? 'within-budget ones first, then cheapest total' : 'cheapest first'}
-          {total > fares.length ? ` (the cheapest ${fares.length} of ${total})` : ''}. Prices are cached and may change —
-          always confirm on the booking site.
-        </p>
+        <InfoTip
+          className="mb-3"
+          label="About this list"
+          info={
+            <>
+              Cached fares found in your date range, {budget !== null ? 'within-budget ones first, then cheapest total' : 'cheapest first'}
+              {total > fares.length ? ` (the cheapest ${fares.length} of ${total})` : ''}. Prices are cached and may change — always
+              confirm on the booking site.
+            </>
+          }
+        >
+          {budget !== null ? 'Within budget first, then cheapest.' : 'Cheapest first.'}
+        </InfoTip>
       )}
       {dateMode === 'exact' && shownPrimary.length > 1 && (
-        <p className="mb-3 text-xs text-slate">
-          All cached fares found for this day across your chosen airports, {budget !== null ? 'within-budget ones first, then cheapest total' : 'cheapest first'}.
-          Prices are cached and may change on the booking site.
-        </p>
+        <InfoTip
+          className="mb-3"
+          label="About this list"
+          info={`All cached fares found for this day across your chosen airports, ${budget !== null ? 'within-budget ones first, then cheapest total' : 'cheapest first'}. Prices are cached and may change on the booking site.`}
+        >
+          {budget !== null ? 'Within budget first, then cheapest.' : 'Cheapest first.'}
+        </InfoTip>
       )}
 
       {shownPrimary.length > 0 && <ul className="space-y-3">{shownPrimary.map((f) => card(f))}</ul>}

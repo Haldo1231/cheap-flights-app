@@ -23,7 +23,7 @@ export default function DeleteAccount({ count }: { count: number }) {
       })
       const body = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(body.error ?? 'Something went wrong. Please try again.')
-      await browserAuth()?.auth.signOut({ scope: 'local' })
+      await (await browserAuth())?.auth.signOut({ scope: 'local' })
       router.replace('/saved?deleted=1')
       router.refresh()
     } catch (e) {

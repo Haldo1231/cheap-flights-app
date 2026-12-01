@@ -10,7 +10,7 @@ import { avatarUrl, displayName, useAuthUser } from '../lib/auth/useAuthUser'
 import { HeartIcon } from './Icons'
 
 async function signOut(refresh: () => void) {
-  await browserAuth()?.auth.signOut()
+  await (await browserAuth())?.auth.signOut()
   refresh()
 }
 
